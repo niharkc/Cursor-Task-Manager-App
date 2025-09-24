@@ -14,15 +14,15 @@ function App() {
   const navigateToWelcome = () => setCurrentPage('welcome');
 
   if (currentPage === 'login') {
-    return <LoginPage onNavigateToSignup={navigateToSignup} onNavigateToDashboard={navigateToDashboard} />;
+    return <LoginPage onNavigateToSignup={navigateToSignup} onNavigateToDashboard={navigateToDashboard} onNavigateToHome={navigateToWelcome} />;
   }
 
   if (currentPage === 'signup') {
-    return <SignupPage onNavigateToLogin={navigateToLogin} onNavigateToDashboard={navigateToDashboard} />;
+    return <SignupPage onNavigateToLogin={navigateToLogin} onNavigateToDashboard={navigateToDashboard} onNavigateToHome={navigateToWelcome} />;
   }
 
   if (currentPage === 'dashboard') {
-    return <Dashboard onLogout={navigateToWelcome} />;
+    return <Dashboard onLogout={navigateToWelcome} onNavigateToHome={navigateToWelcome} />;
   }
 
   return (

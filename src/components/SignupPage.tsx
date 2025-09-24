@@ -3,9 +3,10 @@ import React, { useState } from 'react';
 interface SignupPageProps {
   onNavigateToLogin: () => void;
   onNavigateToDashboard: () => void;
+  onNavigateToHome: () => void;
 }
 
-function SignupPage({ onNavigateToLogin, onNavigateToDashboard }: SignupPageProps) {
+function SignupPage({ onNavigateToLogin, onNavigateToDashboard, onNavigateToHome }: SignupPageProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +21,16 @@ function SignupPage({ onNavigateToLogin, onNavigateToDashboard }: SignupPageProp
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100 flex items-center justify-center p-6">
       <div className="w-full max-w-md">
+        {/* Back to Home Button */}
+        <div className="mb-6">
+          <button
+            onClick={onNavigateToHome}
+            className="text-blue-600 hover:text-blue-700 font-semibold hover:underline transition-colors duration-200 flex items-center"
+          >
+            ← Back to Home
+          </button>
+        </div>
+        
         {/* Main Heading */}
         <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-8 md:mb-12 text-center leading-tight">
           Create Account

@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 
 interface DashboardProps {
   onLogout: () => void;
+  onNavigateToHome: () => void;
 }
 
-function Dashboard({ onLogout }: DashboardProps) {
+function Dashboard({ onLogout, onNavigateToHome }: DashboardProps) {
   const [tasks, setTasks] = useState([
     'Finish homework',
     'Call John',
@@ -23,6 +24,16 @@ function Dashboard({ onLogout }: DashboardProps) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100 p-6">
       <div className="max-w-2xl mx-auto">
+        {/* Back to Home Button */}
+        <div className="mb-6">
+          <button
+            onClick={onNavigateToHome}
+            className="text-blue-600 hover:text-blue-700 font-semibold hover:underline transition-colors duration-200 flex items-center"
+          >
+            ← Back to Home
+          </button>
+        </div>
+        
         {/* Main Heading */}
         <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-12 text-center leading-tight">
           Your Tasks
