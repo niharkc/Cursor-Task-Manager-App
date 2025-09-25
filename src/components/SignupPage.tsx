@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { authHelpers } from '../lib/supabase';
 
 interface SignupPageProps {
   onNavigateToLogin: () => void;
@@ -10,12 +11,28 @@ function SignupPage({ onNavigateToLogin, onNavigateToDashboard, onNavigateToHome
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // For demo purposes, navigate to dashboard on any signup attempt
-    // In a real app, you'd create the account first
-    onNavigateToDashboard();
+    setLoading(true);
+    setError('');
+
+    try {
+      const { data, error } = await authHelpers.signUp(email, password, name);
+      
+      if (error) {
+        setError(error.message);
+      } else if (data.user) {
+        // Account created successfully, navigate to dashboard
+        onNavigateToDashboard();
+      }
+    } catch (err) {
+      setError('An unexpected error occurred. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -38,6 +55,12 @@ function SignupPage({ onNavigateToLogin, onNavigateToDashboard, onNavigateToHome
         
         {/* Signup Form */}
         <div className="bg-white rounded-2xl shadow-xl p-8 md:p-10">
+          {error && (
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl">
+              <p className="text-red-600 text-sm font-medium">{error}</p>
+            </div>
+          )}
+          
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Name Field */}
             <div>
@@ -91,9 +114,10 @@ function SignupPage({ onNavigateToLogin, onNavigateToDashboard, onNavigateToHome
             <div className="pt-4">
               <button
                 type="submit"
-                className="w-full px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-lg rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                disabled={loading}
+                className="w-full px-8 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed text-white font-semibold text-lg rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 disabled:transform-none transition-all duration-200"
               >
-                Create Account
+                {loading ? 'Creating Account...' : 'Create Account'}
               </button>
             </div>
           </form>

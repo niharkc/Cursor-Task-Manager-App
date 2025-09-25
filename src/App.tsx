@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useEffect } from 'react';
+import { authHelpers } from './lib/supabase';
 import LoginPage from './components/LoginPage';
 import SignupPage from './components/SignupPage';
 import Dashboard from './components/Dashboard';
@@ -7,11 +9,56 @@ type Page = 'welcome' | 'login' | 'signup' | 'dashboard';
 
 function App() {
   const [currentPage, setCurrentPage] = useState<Page>('welcome');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    // Check if user is already authenticated
+    const checkAuth = async () => {
+      try {
+        const { data } = await authHelpers.getCurrentUser();
+        if (data.user) {
+          setIsAuthenticated(true);
+          setCurrentPage('dashboard');
+        }
+      } catch (error) {
+        console.error('Error checking auth status:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+
+    // Listen for auth changes
+    const { data: { subscription } } = authHelpers.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        setIsAuthenticated(true);
+        setCurrentPage('dashboard');
+      } else if (event === 'SIGNED_OUT') {
+        setIsAuthenticated(false);
+        setCurrentPage('welcome');
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
   const navigateToLogin = () => setCurrentPage('login');
   const navigateToSignup = () => setCurrentPage('signup');
   const navigateToDashboard = () => setCurrentPage('dashboard');
   const navigateToWelcome = () => setCurrentPage('welcome');
+
+  // Show loading spinner while checking authentication
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (currentPage === 'login') {
     return <LoginPage onNavigateToSignup={navigateToSignup} onNavigateToDashboard={navigateToDashboard} onNavigateToHome={navigateToWelcome} />;

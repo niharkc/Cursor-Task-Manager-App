@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { authHelpers } from '../lib/supabase';
 
 interface LoginPageProps {
   onNavigateToSignup: () => void;
@@ -9,12 +10,27 @@ interface LoginPageProps {
 function LoginPage({ onNavigateToSignup, onNavigateToDashboard, onNavigateToHome }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // For demo purposes, navigate to dashboard on any login attempt
-    // In a real app, you'd validate credentials first
-    onNavigateToDashboard();
+    setLoading(true);
+    setError('');
+
+    try {
+      const { data, error } = await authHelpers.signIn(email, password);
+      
+      if (error) {
+        setError(error.message);
+      } else if (data.user) {
+        onNavigateToDashboard();
+      }
+    } catch (err) {
+      setError('An unexpected error occurred. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -37,6 +53,12 @@ function LoginPage({ onNavigateToSignup, onNavigateToDashboard, onNavigateToHome
         
         {/* Login Form */}
         <div className="bg-white rounded-2xl shadow-xl p-8 md:p-10">
+          {error && (
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl">
+              <p className="text-red-600 text-sm font-medium">{error}</p>
+            </div>
+          )}
+          
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email Field */}
             <div>
@@ -74,9 +96,10 @@ function LoginPage({ onNavigateToSignup, onNavigateToDashboard, onNavigateToHome
             <div className="pt-4">
               <button
                 type="submit"
-                className="w-full px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-lg rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                disabled={loading}
+                className="w-full px-8 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed text-white font-semibold text-lg rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 disabled:transform-none transition-all duration-200"
               >
-                Login
+                {loading ? 'Signing in...' : 'Login'}
               </button>
             </div>
           </form>

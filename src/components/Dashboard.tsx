@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { authHelpers } from '../lib/supabase';
 
 interface DashboardProps {
   onLogout: () => void;
@@ -12,6 +13,7 @@ function Dashboard({ onLogout, onNavigateToHome }: DashboardProps) {
     'Buy groceries'
   ]);
   const [newTask, setNewTask] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleAddTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,6 +23,19 @@ function Dashboard({ onLogout, onNavigateToHome }: DashboardProps) {
     }
   };
 
+  const handleLogout = async () => {
+    setLoading(true);
+    try {
+      await authHelpers.signOut();
+      onLogout();
+    } catch (error) {
+      console.error('Error signing out:', error);
+      // Still navigate away even if logout fails
+      onLogout();
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100 p-6">
       <div className="max-w-2xl mx-auto">
@@ -81,10 +96,11 @@ function Dashboard({ onLogout, onNavigateToHome }: DashboardProps) {
         {/* Logout Button */}
         <div className="text-center">
           <button
-            onClick={onLogout}
-            className="px-8 py-4 bg-white hover:bg-gray-50 text-blue-600 font-semibold text-lg rounded-xl shadow-lg hover:shadow-xl border-2 border-blue-600 transform hover:scale-105 transition-all duration-200 min-w-[160px]"
+            onClick={handleLogout}
+            disabled={loading}
+            className="px-8 py-4 bg-white hover:bg-gray-50 disabled:bg-gray-100 text-blue-600 disabled:text-blue-400 font-semibold text-lg rounded-xl shadow-lg hover:shadow-xl border-2 border-blue-600 disabled:border-blue-300 transform hover:scale-105 disabled:transform-none transition-all duration-200 min-w-[160px]"
           >
-            Logout
+            {loading ? 'Signing out...' : 'Logout'}
           </button>
         </div>
       </div>
